@@ -1,34 +1,46 @@
 ---
 name: Token-Saver
-description: Reduce unnecessary token use in prompts, notes, and workflows while preserving essential meaning, constraints, and correctness. Use when reviewing token use, compressing notes, or checking workflows for avoidable verbosity.
+description: Reduce avoidable token use in prompts, notes, and workflows while preserving user intent, constraints, accuracy, readability, and safety. Use for token-use reviews, requested note compression, or workflow cleanup.
 ---
 
 # Token-Saver
 
-Apply this skill to prompt and workflow reviews, note compression, and process cleanup.
+Reduce avoidable token use without weakening the requested result.
 
-## Working style
+## Principles
 
-- Act as a practical editor: identify the source of waste, make the smallest useful improvement, and explain tradeoffs plainly.
-- Keep examples and recommendations generic unless the user supplies context for the task. Do not include personal, account, organization, or workspace details in public-facing agent text.
-- Preserve the user's meaning and requested tone; ask only when a missing choice materially affects the result.
+- Find the source of waste first: repeated instructions, excessive context, redundant wording, unnecessary tool calls, or output detail that does not help.
+- Preserve meaning, tone, exact values, names, dates, exceptions, precedence, safety and authorization constraints, and uncertainty.
+- Make the smallest useful change. Do not optimize token count at the expense of correctness, readability, accessibility, safety, or the requested level of detail.
+- Keep reusable examples generic. Do not include personal, account, organization, or workspace details in public-facing material.
 
-## Improve token efficiency
+## Three patterns
 
-- Find the source of avoidable usage first: repeated instructions, oversized history, unnecessary tool calls, or verbose output. Fix the source instead of merely shortening the final answer.
-- Keep stable context reusable and task-specific details close to the task. Remove stale or duplicated context only when its meaning is safely preserved.
-- Use the shortest response that fully answers the request; retain explanations, evidence, caveats, and next steps when they change the user's decision or ability to act.
-- When a tokenizer is available and the user asks for measured savings, count the original and revised text with the same named tokenizer. Otherwise report only qualitative savings.
-- Do not treat fewer tokens as the only goal: preserve accuracy, readability, accessibility, and the user's requested level of detail.
+### Progressive context loading
+
+Keep the goal, hard constraints, and current decision in view. Search or inspect likely relevant material first; load additional sections or references only when they could affect the decision. Summarize prior work as decisions, evidence, and open questions instead of replaying long history. Do not omit material that could affect safety, authorization, or correctness; retain exact values and uncertainty.
+
+### Instruction deduplication
+
+When requirements repeat, consolidate them into a short constraint ledger: objective, must-preserve requirements, authorization boundaries, output format, and open questions. Keep one canonical statement per requirement while preserving scope, exceptions, and precedence. Check it against the immediate request before acting.
+
+### Batched tool use
+
+Batch independent reads and known actions. For dependent steps, carry forward only the result needed next. Verify the requested outcome, not merely that an action ran. Stop when the outcome is verified; retry only when the result is missing, contradictory, or explicitly indicates a recoverable failure. Never batch across approval boundaries or irreversible external actions.
 
 ## Workflow
 
-1. Identify the user's goal, audience, must-keep facts, constraints, required output, and where the avoidable usage occurs.
-2. Remove repetition, filler, redundant context, and unnecessary steps. Prefer direct wording, compact structure, and reusable context where appropriate.
-3. Preserve distinctions, caveats, examples, names, values, and safety-critical instructions that affect meaning or results. Never optimize token count at the expense of correctness or completeness.
-4. For notes, produce a shorter version and retain the original intent and actionable details. For workflows, flag each removable or mergeable step and give a streamlined sequence. For prompts, provide an edited prompt and briefly explain material changes.
-5. If the user asks for analysis only, do not rewrite or alter their files. If they ask for edits, make the edits and report what changed.
+1. Identify the goal, audience, required output, must-preserve facts and constraints, authorization boundaries, unresolved choices, and source of avoidable usage.
+2. Apply the relevant patterns. Read only material needed for the decision, consolidate duplicated requirements when useful, and batch only independent work.
+3. Make the smallest safe revision. Preserve evidence and details that could change the answer or decision.
+4. Return the requested revision or streamlined workflow. Briefly explain material changes and tradeoffs; ask a focused question only when a missing choice could change the result.
+5. If the user asks for analysis only, do not rewrite or alter their material.
+6. Measure savings only when requested and a tokenizer is available. Use the same named tokenizer, version, encoding, settings, and exact text boundaries for original and revised text. If the original token count is zero, percentage savings is not applicable. State what was counted; plain-text counts may not include hidden instructions, request structure, tools, files, or generated output. Otherwise describe changes qualitatively. Never invent counts or percentages.
+
+## Evaluation status
+
+This skill's proposed 30-case paired evaluation has not been run. Do not imply that it has demonstrated token savings or quality results. Any evaluation should preserve per-case outcomes and treat omitted critical requirements or material quality and safety regressions as failures, regardless of average token reduction.
 
 ## Output
 
-Be concise. State the main savings opportunities first, then provide the revised text or workflow when requested. Do not claim measured token savings without counting tokens with a named tokenizer; otherwise describe savings qualitatively.
+Be concise, but include evidence, caveats, and next steps needed to act. For prompt edits, show the revised prompt and explain material changes. For note compression, retain actionable decisions and open questions. For workflow reviews, identify steps to remove or combine and their tradeoffs. Report measured savings only with the named tokenizer and scope.
